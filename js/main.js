@@ -54,7 +54,8 @@
       el.style.fontSize = "100px";
       const w = inner.getBoundingClientRect().width;
       // 0.97 leaves room for the italic serif letter, which overhangs its box
-      if (w > 0 && avail > 0) el.style.fontSize = (100 * avail / w * 0.97) + "px";
+      const scale = parseFloat(el.dataset.fit) || 0.97;   // data-fit="0.85" = fill 85% of the width
+      if (w > 0 && avail > 0) el.style.fontSize = (100 * avail / w * scale) + "px";
     });
   }
   fitText();
