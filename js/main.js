@@ -48,10 +48,13 @@
   function fitText() {
     $$(".fit").forEach(el => {
       const inner = el.firstElementChild;
-      const avail = el.parentElement.clientWidth;
+      el.style.fontSize = "10px";               // shrink first so the line can't widen its container
+      const cs = getComputedStyle(el.parentElement);
+      const avail = el.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       el.style.fontSize = "100px";
       const w = inner.getBoundingClientRect().width;
-      if (w > 0) el.style.fontSize = (100 * avail / w * 0.995) + "px";
+      // 0.97 leaves room for the italic serif letter, which overhangs its box
+      if (w > 0 && avail > 0) el.style.fontSize = (100 * avail / w * 0.97) + "px";
     });
   }
   fitText();
