@@ -287,6 +287,17 @@
     if (lenis) open ? lenis.stop() : lenis.start();
   };
   menuBtn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+  /* Email links: phones open the mail app (mailto). On desktop, mailto often does
+     nothing without a configured mail client, so open a Gmail compose tab instead. */
+  if (!matchMedia("(pointer: coarse)").matches) {
+    $$('a[href^="mailto:"]').forEach(a => {
+      const to = a.getAttribute("href").slice(7).split("?")[0];
+      a.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) + "&su=" + encodeURIComponent("Hello Sadman");
+      a.target = "_blank";
+      a.rel = "noopener";
+    });
+  }
+
   $$("[data-scroll-to]").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
     const wasOpen = document.body.classList.contains("menu-open");
