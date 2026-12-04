@@ -141,6 +141,7 @@
   let soundOn = true;      // user preference for background music
   let reelLoud = false;    // reel playing with its own audio
   let fadeRaf = 0;
+  let playerOpen = false; // a film is playing in the player overlay
 
   function fadeMusic(to, dur = 900, then) {
     cancelAnimationFrame(fadeRaf);
@@ -153,7 +154,7 @@
     fadeRaf = requestAnimationFrame(step);
   }
   function musicPlay() {
-    if (!soundOn || reelLoud || document.hidden) return;
+    if (!soundOn || reelLoud || playerOpen || document.hidden) return;
     tryPlay(music);
     fadeMusic(0.55, 1200);
   }
@@ -178,7 +179,7 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { music.pause(); if (reelLoud) reelVideo.pause(); }
-    else { if (reelLoud) tryPlay(reelVideo); else if (soundOn) { tryPlay(music); fadeMusic(0.55, 800); } }
+    else { if (reelLoud) tryPlay(reelVideo); else if (soundOn && !playerOpen) { tryPlay(music); fadeMusic(0.55, 800); } }
   });
 
   /* ---------------------------------------------------------
@@ -341,6 +342,43 @@
   });
 
   /* ---------------------------------------------------------
+     Film player (YouTube, privacy-enhanced embed)
+     --------------------------------------------------------- */
+  const player = $("#player"), playerFrame = $("#playerFrame"), playerTitle = $("#playerTitle"), playerLink = $("#playerLink");
+  const openPlayer = (id, title) => {
+    if (reelLoud) setReelLoud(false);
+    playerOpen = true;
+    reelVideo.pause();
+    musicPause(true);
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+    f.title = title;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    playerFrame.replaceChildren(f);
+    playerTitle.textContent = title;
+    playerLink.href = `https://youtu.be/${id}`;
+    player.classList.add("is-open");
+    player.setAttribute("aria-hidden", "false");
+    if (lenis) lenis.stop();
+    $("#playerClose").focus({ preventScroll: true });
+  };
+  const closePlayer = () => {
+    if (!playerOpen) return;
+    playerOpen = false;
+    player.classList.remove("is-open");
+    player.setAttribute("aria-hidden", "true");
+    setTimeout(() => { if (!playerOpen) playerFrame.replaceChildren(); }, 400);
+    if (lenis && !document.body.classList.contains("menu-open")) lenis.start();
+    musicPlay();
+    renderSound();
+  };
+  $$(".film__poster").forEach(b => b.addEventListener("click", () => openPlayer(b.dataset.yt, b.dataset.title)));
+  $("#playerClose").addEventListener("click", closePlayer);
+  player.addEventListener("click", e => { if (e.target === player) closePlayer(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && playerOpen) closePlayer(); });
+
+  /* ---------------------------------------------------------
      Cursor
      --------------------------------------------------------- */
   if (finePointer) {
@@ -435,6 +473,15 @@
   mm.add("(max-width: 760px)", () => {
     gsap.fromTo("#reelBox", { scale: 0.82 }, { scale: 1, ease: "none", scrollTrigger: { trigger: "#reelStage", start: "top bottom", end: "center center", scrub: true } });
   });
+
+  // films
+  $$(".film").forEach(film => {
+    const poster = film.querySelector(".film__poster");
+    gsap.from(poster, { clipPath: "inset(18% 12% 18% 12% round 18px)", duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: film, start: "top 82%" } });
+    gsap.from(film.querySelectorAll(".film__info > *"), { opacity: 0, y: 34, duration: 1.1, ease: "power3.out", stagger: 0.07, scrollTrigger: { trigger: film, start: "top 75%" } });
+  });
+  gsap.from(".films__intro .label", { opacity: 0, y: 30, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: ".films__intro", start: "top 90%" } });
+  gsap.from(".channel", { opacity: 0, y: 60, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".channel", start: "top 92%" } });
 
   // stacked work cards
   const cards = $$(".card");
