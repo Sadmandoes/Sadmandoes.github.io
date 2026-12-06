@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redirecting…</title>
+<script>
+  // GitHub Pages paths are case-sensitive; send any spelling of a project to its real path.
+  (function () {
+    var projects = ["SadmanOptics"];
+    var l = location, parts = l.pathname.split("/");
+    for (var i = 0; i < projects.length; i++) {
+      if (parts[1] && parts[1].toLowerCase() === projects[i].toLowerCase() && parts[1] !== projects[i]) {
+        parts[1] = projects[i];
+        l.replace(parts.join("/") + (parts.length === 2 ? "/" : "") + l.search + l.hash);
+        return;
+      }
+    }
+    l.replace("/");
+  })();
+</script>
+<style>body{background:#0b0b0c;color:#ccc;font:16px system-ui;display:grid;place-items:center;height:100vh;margin:0}a{color:#f5b942}</style>
+</head>
+<body><p>Page not found. <a href="/">Go to the homepage</a></p></body>
+</html>
