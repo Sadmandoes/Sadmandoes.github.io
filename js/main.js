@@ -68,7 +68,7 @@
   const gateVideo = $("#gateVideo");
   const reelVideo = $("#reelVideo");
   const lowData = (navigator.connection && navigator.connection.saveData) || false;
-  gateVideo.src = "assets/showreel-720.mp4";
+  gateVideo.src = "assets/gate-loop.mp4";   // tiny silent loop: the gate only shows it blurred
   reelVideo.src = (isSmall() || lowData) ? "assets/showreel-720.mp4" : "assets/showreel.mp4";
   const tryPlay = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); return p; };
   tryPlay(gateVideo);
@@ -208,6 +208,27 @@
   }
   reelPlay.addEventListener("click", e => { e.stopPropagation(); setReelLoud(!reelLoud); });
   $("#reelBox").addEventListener("click", () => setReelLoud(!reelLoud));
+  // fullscreen: real fullscreen on desktop/Android, native player on iPhone
+  const reelFs = $("#reelFs");
+  reelFs.addEventListener("click", e => {
+    e.stopPropagation();
+    const box = $("#reelBox");
+    reelVideo.currentTime = 0; reelStarted = true;
+    setReelLoud(true);
+    if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+    else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+    else if (reelVideo.webkitEnterFullscreen) reelVideo.webkitEnterFullscreen();
+  });
+  const onFsChange = () => {
+    const fs = document.fullscreenElement || document.webkitFullscreenElement;
+    $("#reelBox").classList.toggle("is-fs", !!fs);
+    if (fs && hasGsap) gsap.set("#reelBox", { scale: 1 });
+    if (!fs && hasGsap) ScrollTrigger.refresh();
+  };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  reelVideo.addEventListener("webkitendfullscreen", () => setReelLoud(false));
+
   reelVideo.addEventListener("timeupdate", () => {
     if (reelVideo.duration) reelBar.style.width = (reelVideo.currentTime / reelVideo.duration * 100) + "%";
   });
@@ -416,7 +437,11 @@
     return tl;
   }
 
+  // counters show their real value when there is no animation
+  const settleCounts = () => $$(".count").forEach(el => { el.textContent = parseFloat(el.dataset.to).toFixed(+el.dataset.dec || 0); });
+
   if (!hasGsap) {
+    settleCounts();
     $(".hero__frame").style.clipPath = "none";
     return;
   }
@@ -424,6 +449,7 @@
   gsap.registerPlugin(ScrollTrigger);
 
   if (reduced) {
+    settleCounts();
     gsap.set(".hero__frame", { clipPath: "none" });
     return;
   }
@@ -455,6 +481,9 @@
     const to = parseFloat(el.dataset.to), dec = +el.dataset.dec || 0, o = { v: 0 };
     gsap.to(o, { v: to, duration: 2, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%" }, onUpdate: () => { el.textContent = o.v.toFixed(dec); } });
   });
+
+  // highlight numbers
+  gsap.from(".stat", { opacity: 0, y: 40, duration: 1, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: ".stats", start: "top 88%" } });
 
   // services + timeline rows
   ["svc", "tl__row"].forEach(cls => {

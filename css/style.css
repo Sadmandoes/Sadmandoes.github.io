@@ -474,3 +474,61 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: .5s; }
   .player { padding-top: 64px; }
   .player__cap { flex-direction: column; gap: 6px; }
 }
+
+/* =========================================================
+   2026-12 UPDATE — intro film, highlights, phone fixes
+   ========================================================= */
+/* fullscreen button on the reel */
+.reel__fs { position: absolute; right: 18px; bottom: 22px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; background: rgba(11,11,11,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(231,225,215,.2); font-size: 12px; font-weight: 600; letter-spacing: .04em; transition: background .3s; }
+.reel__fs svg { width: 16px; height: 16px; }
+.reel__box.is-fs { border-radius: 0; max-width: none; width: 100%; height: 100%; background: #000; }
+.reel__box.is-fs video { object-fit: contain; }
+
+/* highlights strip */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 var(--pad); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: clamp(22px, 3vw, 40px) clamp(14px, 1.6vw, 24px); border-left: 1px solid var(--line); min-height: clamp(150px, 18vw, 240px); }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat__v { font-size: clamp(56px, 7.4vw, 128px); line-height: .85; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.stat:first-child .stat__v { color: var(--accent); }
+.stat__l { font-size: 12px; font-weight: 500; letter-spacing: .03em; color: var(--ink-dim); max-width: 22ch; }
+
+/* certificate cards: the image box must be a block or aspect-ratio is ignored
+   (on phones that stretched the image and pushed titles out of the rail) */
+.cert { display: flex; flex-direction: column; }
+.cert__img { display: block; width: 100%; }
+.cert__t { display: block; }
+
+/* touch screens: no sticky hover states after a tap */
+@media (hover: none) {
+  .svc:hover::before { transform: scaleY(0); }
+  .svc:hover { color: inherit; }
+  .svc:hover .svc__t { transform: none; }
+  .channel:hover::before { transform: scaleX(0); }
+  .channel:hover, .channel:hover .channel__txt .label { color: inherit; }
+  .channel:hover .channel__cta { background: var(--ink); color: var(--bg); }
+  .tl__row:hover { padding-left: 0; }
+  .menu__list a:hover .menu__w { transform: none; }
+  .reel__play:hover, .reel__fs:hover { background: rgba(11,11,11,.55); }
+  .reel__play:hover .reel__play-dot { background: var(--accent); }
+  .film__yt:hover { background: none; border-color: var(--line); color: inherit; }
+}
+@media (hover: hover) { .reel__fs:hover { background: var(--accent); } }
+
+@media (max-width: 1024px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  .stat { min-height: 128px; padding: 20px 14px; gap: 12px; }
+  .stat:nth-child(odd) { padding-left: 0; }
+  .stat__l { font-size: 11px; }
+  .reel__fs { right: 10px; bottom: 12px; padding: 9px 12px; font-size: 10px; }
+  .reel__fs span { display: none; }
+  .reel__play, .reel__fs { min-height: 40px; }
+  .card__big { font-size: clamp(36px, 11.2vw, 64px); }
+  .card__big--serif { font-size: clamp(30px, 8.6vw, 52px); }
+  .cert { width: 80vw; }
+  .cert__t { font-size: 16px; }
+  .foot__grid a, .menu__foot a { display: inline-block; padding: 4px 0; }
+}
